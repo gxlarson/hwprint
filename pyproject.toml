@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "hwprint"
-version = "0.1.0"
+version = "0.2.0"
 description = "Classify word crops on document pages as handwritten or printed"
 readme = "README.md"
 license = "MIT"
@@ -16,6 +16,9 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Image Recognition",
 ]
 dependencies = ["torch>=2.0", "torchvision>=0.15", "numpy", "pillow", "safetensors", "huggingface_hub>=0.20"]
+
+[project.optional-dependencies]
+ocr = ["ocronverter>=0.1.1; python_version >= '3.10'"]
 
 [project.scripts]
 hwprint = "hwprint.cli:main"

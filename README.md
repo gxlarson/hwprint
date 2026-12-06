@@ -39,6 +39,43 @@ hwprint page.jpg --textract page.json --csv out.csv
 Pass the page at its original resolution; crops are taken and resized internally. Throughput is about 2,000
 words/s on a GPU and about 30 words/s on CPU.
 
+## Other OCR engines
+
+With the optional extra, word boxes from Google Cloud Vision, Azure Document Intelligence, Tesseract, hOCR, EasyOCR
+and Textract are read through [ocronverter](https://github.com/gxlarson/ocronverter) (Python 3.10+):
+
+```bash
+pip install "hwprint[ocr]"
+```
+
+```python
+from hwprint import HWPrint, ocr_words, annotate
+
+words = [w for w in ocr_words(tesseract_data, "tesseract", page.size) if w["supported"]]
+p = clf.predict(page, [w["box"] for w in words])
+
+# or classify and keep everything in ocronverter's neutral Document, then emit any format
+import ocronverter
+doc = annotate(clf, page, google_vision_json, "google_vision")   # word.provider_meta["hwprint"] = {p_handwritten, label}
+hocr = ocronverter.emit(doc, "hocr")
+```
+
+```bash
+hwprint page.jpg --ocr page.hocr --format hocr --csv out.csv
+```
+
+The model was trained on Textract word boxes. How other engines compare, on the 681 human-labelled RVL-CDIP words:
+
+| engine | words found (of 681) | handwritten words found (of 363) | hwprint accuracy on found words |
+|---|---|---|---|
+| Textract | 681* | 363* | 98.4% (on the same 434 words as Tesseract) |
+| Tesseract 4.1.1 | 434 | 187 | 96.5% |
+
+\* The labelled words were sampled from Textract's words, so Textract finds all of them by construction.
+Tesseract misses about half of the handwriting entirely, and hwprint cannot label a word the OCR never found. Google
+Vision, Azure and hOCR output have not been evaluated. EasyOCR returns whole lines rather than words, so expect
+weaker results; long boxes are scored on their first 8 heights only.
+
 ## Example: page image + OCR → labels
 
 The `examples/` folder has a complete run on one RVL-CDIP test page (a 1984 billboard inspection form):
