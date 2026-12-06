@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hwprint"
+version = "0.1.0"
+description = "Classify word crops on document pages as handwritten or printed"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.9"
+authors = [{ name = "Stefan Larson" }]
+keywords = ["handwriting", "document-ai", "ocr", "de-identification", "textract"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Image Recognition",
+]
+dependencies = ["torch>=2.0", "torchvision>=0.15", "numpy", "pillow", "safetensors", "huggingface_hub>=0.20"]
+
+[project.scripts]
+hwprint = "hwprint.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[project.urls]
+Homepage = "https://github.com/gxlarson/hwprint"
+Repository = "https://github.com/gxlarson/hwprint"
+Issues = "https://github.com/gxlarson/hwprint/issues"
+"Model card" = "https://huggingface.co/stefan-hf/hwprint"
