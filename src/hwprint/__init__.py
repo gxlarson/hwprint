@@ -1,4 +1,5 @@
 """hwprint: handwritten-vs-printed classification of words on document pages."""
+
 from .model import HWPrint, textract_words
 from .ocr import annotate, ocr_words
 

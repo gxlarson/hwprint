@@ -1,5 +1,11 @@
 # hwprint
 
+[![CI](https://github.com/gxlarson/hwprint/actions/workflows/ci.yml/badge.svg)](https://github.com/gxlarson/hwprint/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/hwprint)](https://pypi.org/project/hwprint/)
+[![Python](https://img.shields.io/python/required-version-toml?tomlFilePath=https%3A%2F%2Fraw.githubusercontent.com%2Fgxlarson%2Fhwprint%2Fmain%2Fpyproject.toml)](https://github.com/gxlarson/hwprint/blob/main/pyproject.toml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/gxlarson/hwprint/blob/main/LICENSE)
+[![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97%20model-stefan--hf%2Fhwprint-yellow)](https://huggingface.co/stefan-hf/hwprint)
+
 Classifies a word on a document page as **handwritten** or **printed**, given the page image and the word's
 bounding box. It was built for de-identification pipelines that need to find handwriting without depending on a
 commercial OCR service's text-type flag.
@@ -17,17 +23,18 @@ Code: [github.com/gxlarson/hwprint](https://github.com/gxlarson/hwprint) · Weig
 from PIL import Image
 from hwprint import HWPrint
 
-clf = HWPrint.from_pretrained("stefan-hf/hwprint")   # downloads ~130 MB of weights
+clf = HWPrint.from_pretrained("stefan-hf/hwprint")  # downloads ~130 MB of weights
 page = Image.open("page.jpg")
-boxes = [(412, 980, 655, 1032), (120, 140, 388, 170)]   # x0, y0, x1, y1 in page pixels
-clf.predict(page, boxes)    # array of P(handwritten), e.g. [0.97, 0.02]
-clf.classify(page, boxes)   # ['handwritten', 'printed']
+boxes = [(412, 980, 655, 1032), (120, 140, 388, 170)]  # x0, y0, x1, y1 in page pixels
+clf.predict(page, boxes)  # array of P(handwritten), e.g. [0.97, 0.02]
+clf.classify(page, boxes)  # ['handwritten', 'printed']
 ```
 
 Word boxes can come from any OCR or text detector. For AWS Textract output there is a helper and a CLI:
 
 ```python
 from hwprint import textract_words
+
 words = [w for w in textract_words("page.json", page.size) if w["supported"]]
 p = clf.predict(page, [w["box"] for w in words])
 ```
@@ -56,7 +63,8 @@ p = clf.predict(page, [w["box"] for w in words])
 
 # or classify and keep everything in ocronverter's neutral Document, then emit any format
 import ocronverter
-doc = annotate(clf, page, google_vision_json, "google_vision")   # word.provider_meta["hwprint"] = {p_handwritten, label}
+
+doc = annotate(clf, page, google_vision_json, "google_vision")  # word.provider_meta["hwprint"] = {p_handwritten, label}
 hocr = ocronverter.emit(doc, "hocr")
 ```
 

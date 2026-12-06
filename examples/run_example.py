@@ -1,7 +1,8 @@
 """End-to-end example: page image + Textract OCR -> per-word handwritten/printed labels + an overlay picture.
 
-  python examples/run_example.py examples/page.jpg examples/page.textract.json --out examples/
+python examples/run_example.py examples/page.jpg examples/page.textract.json --out examples/
 """
+
 import argparse
 import csv
 import os
@@ -22,8 +23,8 @@ def main():
     a = ap.parse_args()
 
     page = Image.open(a.image)
-    words = textract_words(a.textract, page.size)            # every WORD block, with a pixel box
-    ok = [w for w in words if w["supported"]]                 # rotated / vertical words are skipped
+    words = textract_words(a.textract, page.size)  # every WORD block, with a pixel box
+    ok = [w for w in words if w["supported"]]  # rotated / vertical words are skipped
     clf = HWPrint.from_pretrained(a.repo)
     p = clf.predict(page, [w["box"] for w in ok])
     for w, pi in zip(ok, p):
@@ -36,7 +37,9 @@ def main():
         for w in words:
             pi = w.get("p_handwritten")
             label = "skipped (rotated)" if pi is None else ("handwritten" if pi > 0.5 else "printed")
-            wr.writerow([w["text"], *(round(v) for v in w["box"]), "" if pi is None else round(pi, 3), label, w["textract"]])
+            wr.writerow(
+                [w["text"], *(round(v) for v in w["box"]), "" if pi is None else round(pi, 3), label, w["textract"]]
+            )
 
     ov = page.convert("RGB")
     d = ImageDraw.Draw(ov)

@@ -3,6 +3,7 @@ hwprint IMAGE --ocr OUTPUT --format tesseract|google_vision|azure|hocr|easyocr|t
 
 Scores every word and prints / writes: id, text, box, p_handwritten, label.
 """
+
 import argparse
 import csv
 import json
@@ -18,7 +19,7 @@ def _load(path):
     try:
         return json.loads(s)
     except ValueError:
-        return s          # hOCR / TSV stay as text
+        return s  # hOCR / TSV stay as text
 
 
 def main(argv=None):
@@ -40,6 +41,7 @@ def main(argv=None):
         if not a.format:
             ap.error("--ocr needs --format")
         from .ocr import ocr_words
+
         words = ocr_words(_load(a.ocr), a.format, im.size)
     words = [w for w in words if w["supported"]]
     clf = HWPrint.from_pretrained(a.repo, device=a.device)
@@ -48,8 +50,15 @@ def main(argv=None):
     w = csv.writer(f)
     w.writerow(["id", "text", "x0", "y0", "x1", "y1", "p_handwritten", "label"])
     for wd, pi in zip(words, p):
-        w.writerow([wd["id"], wd["text"], *(round(v, 1) for v in wd["box"]), round(float(pi), 4),
-                    "handwritten" if pi > a.threshold else "printed"])
+        w.writerow(
+            [
+                wd["id"],
+                wd["text"],
+                *(round(v, 1) for v in wd["box"]),
+                round(float(pi), 4),
+                "handwritten" if pi > a.threshold else "printed",
+            ]
+        )
 
 
 if __name__ == "__main__":
